@@ -1,0 +1,86 @@
+import { expect, test } from 'vitest'
+import { BODIES } from '../src/bodies.ts'
+import { BORDERS } from '../src/borders.ts'
+import { FIGURES } from '../src/figures.ts'
+import { VISTAS } from '../src/vistas.ts'
+import { ORBITS } from '../src/orbits.ts'
+import { find } from '../src/search.ts'
+
+const names = (query: string) => find(query, BODIES).map((b) => b.name)
+
+test('an empty search lists what everybody knows, in the order from the Sun', () => {
+  const known = ['Sun', 'Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Moon']
+  expect(names('')).toEqual(known)
+  expect(find('', [...BODIES, ...ORBITS, ...BORDERS, ...VISTAS, ...FIGURES]).map((b) => b.name)).toEqual(known)
+})
+
+test('names match from the start, inside, and without spaces, capitals or accents', () => {
+  expect(names('NEP')[0]).toBe('Neptune')
+  expect(names('voyager1')).toEqual(['Voyager 1'])
+  expect(names('éarth')[0]).toBe('Earth')
+  expect(names('oon')).toEqual(['Moon'])
+  expect(names('s/2009 s2')).toEqual(['S/2009 S 2'])
+  expect(names('new hor')).toEqual(['New Horizons'])
+  expect(names('beli')).toEqual(['Beli', 'Belinda'])
+})
+
+test('kinds match too, but after names, and nothing is cut off', () => {
+  expect(names('earth')).toEqual(['Earth', 'Moon'])
+  expect(names('jupiter').slice(0, 5)).toEqual(['Jupiter', 'Ganymede', 'Io', 'Europa', 'Callisto'])
+  for (const query of ['dwarf planet', 'dwarf planets']) expect(names(query).sort(), query).toEqual(names('dwarf').sort())
+  expect(names('space probes')).toEqual(names('space probe'))
+  expect(names('spacecraft')).toEqual(expect.arrayContaining(['Voyager 1', 'James Webb', 'Tesla Roadster']))
+  expect(names('dwarf').sort()).toEqual(['Ceres', 'Eris', 'Haumea', 'Makemake', 'Pluto'])
+  expect(names('probe').length).toBe(20)
+  expect(names('juno').slice(0, 2)).toEqual(['Juno', 'Juno (probe)'])
+  expect(names('moons').length).toBe(460)
+  expect(names('asteroids').length).toBe(14)
+  for (const old of ['Ultima Thule', '2014 MU69', '486958']) expect(names(old)[0], old).toBe('Arrokoth')
+  expect(names('xyz')).toEqual([])
+})
+
+test('the space station is found by its short and its long name', () => {
+  for (const query of ['iss', 'international', 'space station', 'station']) expect(find(query, [...BODIES, ...ORBITS])[0].name, query).toBe('ISS')
+  expect(find('hubble', [...BODIES, ...ORBITS])[0].name).toBe('Hubble')
+})
+
+test('borders are found by name, by planet and by what they are, but after the planet itself', () => {
+  const found = (query: string) => find(query, [...BODIES, ...BORDERS]).map((b) => b.name)
+  expect(found('oort')).toEqual(['Oort cloud'])
+  expect(found('helio')).toEqual(['Heliosphere'])
+  expect(found('magnetosphere').length).toBe(6)
+  expect(found('magnetic').length).toBe(6)
+  expect(found('border').length).toBe(BORDERS.length)
+  expect(found('jupiter').slice(0, 2)).toEqual(['Jupiter', 'Jupiter’s magnetosphere'])
+  expect(found('jupiters')[0]).toBe('Jupiter’s magnetosphere')
+})
+
+test('stars and constellations are found by any of their names, the brighter star first', () => {
+  const all = (query: string) => find(query, [...BODIES, ...FIGURES]).map((b) => b.name)
+  expect(all('alpha centauri').slice(0, 2)).toEqual(['Alpha Centauri A', 'Alpha Centauri B'])
+  expect(all('rigil')[0]).toBe('Alpha Centauri A')
+  expect(all('orion')[0]).toBe('Orion')
+  for (const query of ['lion', 'the lion']) expect(all(query), query).toContain('Leo')
+  for (const query of ['great bear', 'the great bear', 'big dipper']) expect(all(query), query).toEqual(['Ursa Major'])
+  expect(all('north star')).toEqual(['Polaris'])
+  expect(all('dog star')).toEqual(['Sirius'])
+  expect(all('alpha orionis')).toEqual(['Betelgeuse'])
+  // Planets, moons, and probes do not drown in stars.
+  for (const name of ['Mars', 'Titan', 'Europa', 'Pluto']) expect(all(name)[0]).toBe(name)
+})
+
+test('the black hole and its stars are found by all their names, and the constellation keeps its own', () => {
+  const all = (query: string) => find(query, [...BODIES, ...FIGURES]).map((b) => b.name)
+  expect(all('sagittarius')[0]).toBe('Sagittarius')
+  for (const query of ['sagittarius a', 'sgr a*', 'black hole', 'center of the milky way']) expect(all(query)[0], query).toBe('Sagittarius A*')
+  for (const query of ['s2', 's0-2']) expect(all(query)[0], query).toBe('S2')
+})
+
+test('what has its dots in the galaxy leads to the galaxy, and an arm to its own card', () => {
+  const all = (query: string) => find(query, [...BODIES, ...FIGURES, ...VISTAS]).map((b) => b.name)
+  for (const query of ['galaxy', 'cepheids', 'globular cluster', 'open clusters']) expect(all(query), query).toEqual(['Milky Way'])
+  expect(all('spiral arms')).toHaveLength(8)
+  expect(all('perseus arm')).toEqual(['Perseus Arm'])
+  expect(all('orion arm')).toEqual(['Local Arm'])
+  expect(all('perseus')[0]).toBe('Perseus')
+})
