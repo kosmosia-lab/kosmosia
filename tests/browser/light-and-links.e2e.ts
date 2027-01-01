@@ -1,0 +1,249 @@
+import type { Page } from '@playwright/test'
+import { HOLE } from '../../src/center.ts'
+import { copyLink, expect, eyeFrom, frames, goTo, length, listenToClipboard, openDetails, openMenu, start, sub, test, title } from './app.ts'
+
+const pose = (page: Page) => page.evaluate(() => {
+  const { mode, yaw, pitch, height } = window.app.camera
+  return { mode, yaw, pitch, height }
+})
+/** Returns the moment at which the light leaves. The clock runs from then on, and slow machines only get to the next line much later. */
+const flashFrom = async (page: Page, id: 'earth' | 'sun') => {
+  await page.evaluate((id) => window.app.select(id), id)
+  await openDetails(page)
+  await page.evaluate(() => addEventListener('click', () => Object.assign(window, { left: window.app.t }), true))
+  await page.getByRole('button', { name: 'Send a flash' }).click()
+  await expect(title(page)).toHaveText(id === 'sun' ? 'Flash from the Sun' : 'Flash from Earth')
+  return page.evaluate(() => (window as unknown as { left: number }).left)
+}
+const later = (page: Page, seconds: number) => page.evaluate((s) => window.app.setTime(window.app.t + s / 86400), seconds)
+
+test('a link opens the same free view at the same moment', async ({ page, context }) => {
+  await listenToClipboard(page)
+  await start(page, 'free')
+  await goTo(page, 'saturn')
+  await page.keyboard.press('Space')
+  await later(page, -400 * 86400)
+  await page.keyboard.down('ArrowRight')
+  await frames(page, 20)
+  await page.keyboard.up('ArrowRight')
+  await frames(page, 30)
+  const url = await copyLink(page)
+  expect(page.url()).toBe(url)
+  const [before, eye, t] = [await pose(page), await eyeFrom(page, 'saturn'), await page.evaluate(() => window.app.t)]
+
+  const other = await context.newPage()
+  await other.goto(url)
+  await other.waitForFunction(() => window.app?.places.length)
+  await frames(other)
+  await expect(title(other)).toHaveText('Saturn')
+  await expect(other.locator('#clock span')).toHaveText('Paused')
+  expect(Math.abs(await other.evaluate(() => window.app.t) - t) * 86400).toBeLessThan(0.01)
+  const after = await pose(other)
+  expect(after.mode).toBe('free')
+  expect(Math.abs(after.yaw - before.yaw)).toBeLessThan(1e-4)
+  expect(Math.abs(after.pitch - before.pitch)).toBeLessThan(1e-4)
+  expect(length(sub(await eyeFrom(other, 'saturn'), eye)) / length(eye)).toBeLessThan(1e-3)
+})
+
+test('a link to the present stays in the present, on a screen of another shape', async ({ page, context }) => {
+  await listenToClipboard(page)
+  await start(page, 'iso')
+  await page.keyboard.press('e')
+  await page.evaluate(() => window.app.select('jupiter'))
+  await frames(page, 20)
+  const url = await copyLink(page)
+  expect(url).not.toContain('time=')
+  const width = (p: Page) => p.evaluate(() => {
+    const box = (s: string) => document.querySelector(s)!.getBoundingClientRect()
+    const [w, h] = innerWidth > 940 ? [innerWidth * 0.9, box('#scale').top] : [innerWidth, box('#title').top - box('#time').bottom]
+    return (window.app.camera.height / innerHeight) * Math.min(w, h)
+  })
+  const other = await context.newPage()
+  await other.setViewportSize({ width: 390, height: 800 })
+  await other.goto(url)
+  await other.waitForFunction(() => window.app?.places.length)
+  await frames(other)
+  await expect(title(other)).toHaveText('Jupiter')
+  await expect(other.locator('#now')).toHaveClass(/off/)
+  expect((await width(other)) / (await width(page))).toBeCloseTo(1, 1)
+  expect(Math.cos((await pose(other)).yaw - (await pose(page)).yaw)).toBeCloseTo(1, 6)
+})
+
+test('a link into a ride rides on, and a damaged one says so', async ({ page }) => {
+  await page.goto('/#at=mars&view=free&km=10&turn=10,5&time=2026-12-23T12:00:00.000Z&speed=10&ride=mars&after=100&ahead')
+  await page.waitForFunction(() => window.app?.places.length)
+  await expect(title(page)).toHaveText('Sunlight to Mars')
+  await expect(page.locator('#title .huge')).toContainText('1 min 4')
+  await expect(page.locator('#clock span')).toHaveText('10× real time')
+  await expect(page.getByRole('button', { name: 'Look ahead' })).toHaveAttribute('aria-pressed', 'true')
+  // Another link in the same tab.
+  await page.evaluate(() => { location.hash = '#at=planet9&view=top' })
+  await expect(page.locator('#status')).toContainText('Damaged link')
+  await page.evaluate(() => { location.hash = '#at=mars&view=top&km=20000&turn=0,90&time=1900-01-01T00:00:00Z' })
+  await expect(page.locator('#status')).toContainText('outside the years 1950 to 2100')
+})
+
+test('links to what cannot be shown leave a working page', async ({ page }) => {
+  const go = (hash: string) => page.evaluate((h) => { location.hash = h }, hash)
+  const map = 'view=top&km=4e7&turn=0,90'
+  // The first link starts the page, the others arrive while it runs.
+  await page.goto(`/#at=voyager1&${map}&time=2020-01-01T00:00:00Z&flash=earth&after=3600`)
+  await page.waitForFunction(() => window.app?.places.length)
+  await expect(title(page)).toHaveText('Flash from Earth')
+  // From a probe to a date before its launch, and to another probe that is not there either.
+  await go(`#at=newhorizons&${map}&time=1960-06-01T00:00:00Z`)
+  await expect(page.locator('#status')).toContainText('There is no data for New Horizons')
+  await expect(page.locator('#clock time')).toContainText('Jun 1, 1960')
+  await expect(title(page)).toHaveText('Solar System')
+  // A ride that never was, called up during one that is.
+  await go(`#at=mars&${map}&time=2026-12-23T12:00:00Z&ride=mars&after=10`)
+  await expect(title(page)).toHaveText('Sunlight to Mars')
+  await go(`#at=newhorizons&${map}&time=2020-01-01T00:00:00Z&ride=newhorizons&after=1e9`)
+  // That light would have left in 1988.
+  await expect(page.locator('#status')).toContainText('Before January 19, 2006, New Horizons was still on the ground.')
+  await expect(title(page)).toHaveText('Solar System')
+  // Light from a probe before its launch: the rest of the view is fine.
+  await go(`#at=earth&${map}&time=1977-10-01T00:00:00Z&flash=voyager1&after=1e7`)
+  await expect(page.locator('#clock time')).toContainText('Oct 1, 1977')
+  await frames(page)
+  expect(await page.evaluate(() => Number.isFinite(window.app.camera.height))).toBe(true)
+})
+
+test('a link into the middle of a black hole steps back from it, and no view there is finer than the places', async ({ page }) => {
+  await start(page)
+  for (const [view, turn] of [['top', '0,90'], ['free', '0,0']]) {
+    await page.evaluate((hash) => (location.hash = hash), `at=sgra&view=${view}&km=1e-4&turn=${turn}`)
+    await frames(page, 20)
+    await expect(page.locator('#scale')).not.toContainText('NaN')
+  }
+  // Nobody gets into its shadow.
+  expect(length(await eyeFrom(page, 'sgra'))).toBeGreaterThan(HOLE.shadowKm)
+  await page.evaluate(() => (location.hash = 'at=sgra-s2&view=top&km=1000&turn=0,90'))
+  await frames(page, 20)
+  // 26,990 light-years from the Sun, 64 bits are good to 32 km, and the scale of a pixel should be far above that.
+  expect(await page.evaluate(() => window.app.camera.height)).toBeGreaterThan(2e5)
+  await page.keyboard.press('h')
+  await expect(page.locator('#title h1')).toHaveText('Solar System')
+  await expect(page.locator('#words')).toContainText('1 pixel is')
+})
+
+test('a paused view keeps its speed for later', async ({ page }) => {
+  await page.goto('/#at=earth&view=top&km=1e9&turn=0,90&time=2026-12-23T12:00:00Z&speed=86400&paused')
+  await page.waitForFunction(() => window.app?.places.length)
+  await expect(page.locator('#clock span')).toHaveText('Paused')
+  await page.keyboard.press('Space')
+  await expect(page.locator('#clock span')).toHaveText('1 day per second')
+})
+
+test('a flash of light meets the Moon, goes on and ends', async ({ page }) => {
+  await start(page)
+  const left = await flashFrom(page, 'earth')
+  // The Moon after 1.3 seconds at most, the James Webb telescope only after 5.
+  await page.keyboard.press('Space')
+  await page.evaluate((t) => window.app.setTime(t), left + 1.5 / 86400)
+  await expect(page.locator('#title .far')).toContainText(/Reaches .* in \d/)
+  await openDetails(page)
+  await expect(page.locator('#panel .body > dl')).toContainText('Moon, 1 of ')
+  // Another object can be chosen meanwhile. Leaving it leads back to the light.
+  await page.evaluate(() => window.app.select('moon'))
+  await expect(title(page)).toHaveText('Moon')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#panel')).toBeHidden()
+  await expect(title(page)).toHaveText('Moon')
+  await page.keyboard.press('Escape')
+  await expect(title(page)).toHaveText('Flash from Earth')
+  await page.evaluate(() => window.app.select('moon'))
+  await page.getByRole('button', { name: 'Back to the flash' }).click()
+  await expect(title(page)).toHaveText('Flash from Earth')
+  await page.keyboard.press('h')
+  await expect(title(page)).toHaveText('Flash from Earth')
+  await later(page, 3 * 86400)
+  await expect(title(page)).toHaveText('Solar System')
+  await expect(page.locator('#status')).toContainText('this light has met every object with a marker here')
+})
+
+test('the light stays where it left, and time running back takes it away', async ({ page }) => {
+  await start(page)
+  const left = await flashFrom(page, 'earth')
+  await page.keyboard.press('Space')
+  await page.evaluate((t) => window.app.setTime(t), left + 7200 / 86400)
+  await page.evaluate(() => { window.app.camera.jump(6e9) })
+  await frames(page, 20)
+  // Two light hours, seen from above, on a screen of 800 px. The circle crosses the row of its center twice.
+  const { x, y } = await page.evaluate(() => window.app.places.find((p) => p.id === 'earth')!)
+  const radius = (7200 * 299792.458 * 800) / 6e9
+  const picture = (await page.screenshot({ clip: { x: x - radius - 12, y: y - 2, width: 24, height: 4 } })).toString('base64')
+  const light = await page.evaluate(async (data) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob())
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const { data: pixels } = context.getImageData(0, 0, image.width, 1)
+    const row = [...Array(image.width).keys()].map((i) => pixels[i * 4])
+    return { at: row.indexOf(Math.max(...row)), most: Math.max(...row) }
+  }, picture)
+  expect(light.most).toBeGreaterThan(150)
+  expect(Math.abs(light.at - 12)).toBeLessThan(3)
+  await later(page, -9000)
+  await expect(title(page)).toHaveText('Earth')
+  await expect(page.locator('#status')).toContainText('has not left yet')
+})
+
+test('sounds are short, quiet and can be switched off', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = window.AudioContext
+    Object.assign(window, { made: 0 })
+    window.AudioContext = class extends Real { constructor() { super(); (window as unknown as { made: number }).made++ } }
+  })
+  const made = () => page.evaluate(() => (window as unknown as { made: number }).made)
+  await start(page)
+  expect(await made()).toBe(0)
+  await page.click('#menu-button')
+  expect(await made()).toBe(1)
+  await openMenu(page, 'Options')
+  await page.getByRole('switch', { name: 'Sounds' }).click()
+  await page.reload()
+  await page.waitForFunction(() => window.app?.places.length)
+  await page.click('#menu-button')
+  await page.getByRole('button', { name: 'Close' }).click()
+  await page.keyboard.press('Space')
+  expect(await made()).toBe(0)
+
+  const heard = await page.evaluate(async () => {
+    const { SOUNDS, room, strike } = await import('/src/sound.ts' as string) as typeof import('../../src/sound.ts')
+    const { MOTIONS, lengthOf } = await import('/src/motion.ts' as string) as typeof import('../../src/motion.ts')
+    const all = [
+      ...Object.entries(SOUNDS).map(([name, parts]) => ({ name, parts, length: 1 })),
+      ...Object.entries(MOTIONS).map(([name, motion]) => ({ name: `icon ${name}`, parts: motion.voice, length: lengthOf(motion) / 1000 })),
+    ]
+    return Promise.all(all.map(async ({ name, parts, length }) => {
+      const ctx = new OfflineAudioContext(1, 44100 * 3, 44100)
+      strike(ctx, room(ctx), parts, 0, length)
+      const wave = (await ctx.startRendering()).getChannelData(0)
+      const loudest = wave.reduce((most, x) => Math.max(most, Math.abs(x)), 0)
+      return { name, loudest, end: wave.findLastIndex((x) => Math.abs(x) > 0.003) / 44100 }
+    }))
+  })
+  for (const { name, loudest, end } of heard) {
+    const icon = name.startsWith('icon')
+    expect(loudest, name).toBeGreaterThan(name === 'hover' || icon ? 0.004 : 0.02)
+    // An icon stays below the answer of the button around it.
+    expect(loudest, name).toBeLessThan(icon ? 0.08 : 0.4)
+    expect(end, name).toBeLessThan(icon ? 1 : 1.7)
+  }
+})
+
+test('what ends by itself does not close a list that somebody reads', async ({ page }) => {
+  await start(page)
+  await page.evaluate(() => window.app.select('earth'))
+  await page.keyboard.press('f')
+  await expect(title(page)).toHaveText('Flash from Earth')
+  await page.locator('#menu-button').click()
+  await page.getByRole('button', { name: 'About' }).click()
+  await page.getByRole('button', { name: 'All sources' }).click()
+  await expect(title(page)).toHaveText('Sources')
+  await page.evaluate(() => window.app.setTime(window.app.t + 400))
+  await frames(page, 20)
+  await expect(title(page)).toHaveText('Sources')
+  await page.keyboard.press('Escape')
+  await expect(title(page)).toHaveText('Earth')
+})
