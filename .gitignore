@@ -1,0 +1,35 @@
+# Dependencies and output
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Downloads from JPL, NASA and others, about 2 GB. Rebuilt by the scripts in `scripts/`.
+.cache/
+
+# Browser tests
+test-results/
+playwright-report/
+
+# Local settings and secrets
+*.local
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Editors, systems, logs
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# The two albums as FLAC files, from which scripts/build-music.ts makes public/music
+audio-src/
+
+# Shapes from archives that only let people in, see docs/data.md
+shape-src/
+
+# Legacy Space Atlas source snapshot (kept locally only; standalone app lives in kosmosia-lab/astronava)
+atlas-src/
