@@ -1,0 +1,154 @@
+/** What is known about everything that has a card. The cards and the pages for search engines both say this. */
+import { SEEN_LY, armOf, type Arm } from './arms.ts'
+import type { Thing } from './addresses.ts'
+import { STARS, info, type BodyId } from './bodies.ts'
+import { borderOf } from './borders.ts'
+import { borderFacts, borderNotes, facts, monthDay, noteOf, orbitFacts, orbitNotes, sharedUnit, type Fact, type Note, type SourceId } from './facts.ts'
+import estimates from './data/estimates.json' with { type: 'json' }
+import { figureOf, meaning, shapeOf, sunIn, type Figure } from './figures.ts'
+import { CENTER_LY, ROUND_YEARS } from './galactic.ts'
+import { KINDS, countOf } from './galaxy.ts'
+import { groupOf, type Group } from './groups.ts'
+import { orbitOf } from './orbits.ts'
+import { SOURCES as SURVEYS } from './star-files.ts'
+import { distances, faintOnes, type StarTable } from './stars.ts'
+import { AU_KM, LY_KM, physical, type SolarSystem } from './system.ts'
+import { vistaOf, type VistaId } from './vistas.ts'
+import { formatKm, sig } from './units.ts'
+import { dateIn, language, locale, tr } from './words.ts'
+
+export interface About {
+  name: string
+  /** The line below the name. */
+  kind: string
+  facts: Fact[]
+  /** A second list with a title of its own. */
+  more?: { title: string; facts: Fact[] }
+  /** Paragraphs, each of parts with their sources. */
+  notes: Note[][]
+  wikipedia?: string
+}
+
+const count = new Intl.NumberFormat(locale)
+const fact = (label: string, value: string, ...source: SourceId[]): Fact => ({ label, value, source })
+const note = (text: string, ...source: SourceId[]): Note => ({ text, source })
+
+function groupAbout(g: Group): About {
+  const [near, far] = g.au.map((x) => formatKm(x * AU_KM, 3))
+  const asked = dateIn(new Date(g.asOf), { month: 'long', year: 'numeric' })
+  return {
+    name: g.name, kind: g.where, wikipedia: g.wikipedia,
+    facts: [
+      fact(tr('Shown here'), count.format(g.shown), 'sbdbQuery'), fact(tr`Known in ${asked}`, count.format(g.known), 'sbdbQuery'),
+      fact(tr('From the Sun'), tr`${sharedUnit(near, far)} to ${far}`, 'sbdbQuery'),
+      fact(tr('One orbit'), tr`${count.format(g.years[0])} to ${count.format(g.years[1])} years`, 'sbdbQuery'), fact(tr('From dot to dot'), tr`About ${formatKm(g.gapKm)}`, 'sbdbQuery'),
+    ],
+    notes: [
+      [note(tr`Each dot marks a real object, but not its size or brightness. At true size, you would see nothing here. ${g.choice}`, 'sbdbQuery', ...(g.cites ?? [])), note(tr('Ranges cover nine in ten of those shown.'))],
+      [note(tr('Their motion is calculated here from JPL’s orbits, with the pull of the Sun and all planets.'), 'wisdom'), note(tr`From 1950 to 2100 it stays within ${formatKm(g.missKm)} of a finer calculation.`)],
+    ],
+  }
+}
+
+function figureAbout(f: Figure, t: number, system: SolarSystem, table: StarTable): About {
+  const { away, order } = shapeOf(f, table)
+  const pass = sunIn(f, t, system)
+  const far = (i: number) => [tr`${sig(away[i], 2)} light-years`, SURVEYS[table.source[order[i]]]] as const
+  const unknown = f.stars.length - away.length
+  return {
+    name: f.name, kind: [tr('Constellation'), language === 'en' ? meaning(f).replace('The', 'the') : f.key].filter((x) => x).join(', '), wikipedia: f.wikipedia,
+    facts: [
+      fact(tr('Stars in the figure'), String(f.stars.length), 'figures'), fact(tr('Nearest'), ...far(0)), fact(tr('Farthest'), ...far(away.length - 1)),
+      ...(unknown ? [fact(tr('Distance not well known'), tr`${unknown} star${unknown > 1 ? 's' : ''}`, 'hipparcos')] : []),
+      ...(pass ? [fact(tr('The Sun is in front of it'), tr`${monthDay(pass[0])} to ${monthDay(pass[1])}`, 'constellationBorders', 'horizons')] : []),
+    ],
+    more: {
+      title: tr('Its stars with a name'),
+      facts: order.flatMap((at, i) => {
+        const star = STARS.find((s) => s.at === at)
+        return star ? [{ ...fact(star.name, ...far(i)), to: star.id }] : []
+      }),
+    },
+    notes: [[note(tr('The lines are a custom of star charts, and other peoples have drawn other figures.'), 'figures')]],
+  }
+}
+
+function armAbout({ name, article, text, places, long, away, near, wide, steep, known }: Arm): About {
+  const span = ([from, to]: readonly [number, number], digits: number) => (sig(from, digits) === sig(to, digits) ? tr`About ${sig(from, digits)}` : tr`${sig(from, digits)} to ${sig(to, digits)}`)
+  return {
+    name, kind: tr('Spiral arm of the Milky Way'), wikipedia: `https://en.wikipedia.org/wiki/${article}`,
+    facts: [
+      fact(tr('Traced for'), tr`${sig(long, 2)} light-years`, 'arms'), fact(tr('Width'), tr`About ${sig(wide, 2)} light-years`, 'arms'),
+      fact(tr('From the center'), tr`${span(away, 2)} light-years`, 'arms'),
+      fact(tr('From the Sun'), near < wide / 2 ? tr('The Sun is in it') : tr`${sig(near, 2)} light-years to its middle`, 'arms'),
+      fact(tr('How steeply it winds'), `${span(steep, 3)}°`.replace('-', '−'), 'arms'), fact(tr('Measured places in it'), String(places), 'arms'),
+    ],
+    ...(known.length ? { more: { title: tr('Some places in it, from the Sun'), facts: known.map(([place, ly]) => fact(place, tr`${sig(ly, 2)} light-years`, 'arms')) } } : {}),
+    notes: [
+      [note(text, 'arms')],
+      [
+        note(tr('Massive stars live only for a short time, so they mark where stars are born now. Radio telescopes measured how far such places are away, and those line up in arms. The line runs through their middle, and the width given here should hold nine in ten of them.'), 'arms'),
+        note(tr('An arm that winds by 0° would be a circle. Below that, it winds the other way.')),
+      ],
+      [note(tr('The line ends where the measured places do. Most arms probably go on from there.'), 'arms'), note(tr('Other studies draw them differently.'))],
+    ],
+  }
+}
+
+/** Stars with a name whose size is measured or, if `guess` is set, estimated. */
+const sized = (guess: boolean) => STARS.filter(({ id }) => physical(id)?.light && Boolean(physical(id)!.light!.guess) === guess).length
+
+function vistaAbout(id: VistaId, table: StarTable): About {
+  const arm = armOf(id)
+  if (arm) return armAbout(arm)
+  const { name } = vistaOf(id)!
+  const kind = tr(vistaOf(id)!.kind)
+  if (id === 'stars') {
+    const away = distances(table)
+    return {
+      name, kind,
+      facts: [
+        fact(tr('Shown here'), count.format(away.length), 'hyg'), fact(tr('Nearest'), formatKm(away[0] * LY_KM), 'dr4'),
+        fact(tr('Half of them within'), tr`${sig(away[away.length >> 1], 2)} light-years`, 'dr4', 'hipparcos'),
+      ],
+      notes: [
+        [note(tr('Each star stands where it was measured, and moves as measured. Its dot is as bright as the star would look from here. The farther out you go, the fewer of them the eye would see, so more than 100 light-years away from the Sun all are brightened.'), 'hyg', 'dr4', 'hipparcos')],
+        [note(tr`Up close, ${count.format(sized(false) + estimates.others.measured)} of them are globes of their measured size, and ${count.format(sized(true) + estimates.others.estimated)} of an estimated one. The others stay dots. Point at a bright one to see its name or its number.`, 'jmmc', 'dr4')],
+        [note(tr('The band of the Milky Way behind them is the light of 1.7 billion stars that only telescopes see one by one, brighter than the eye sees it. It is a picture of the sky here, so it fades out on the way to other stars.'), 'deepStars')],
+        [note(tr`The map views show a cube around the middle, as deep as it is high. ${count.format(table.count - away.length)} stars are only in the sky near the Sun, because nobody has measured their distance to within 30%. Shown all the same are ${count.format(faintOnes(table))} stars within 33 light-years that are too faint for the eye. The nearest of all, Proxima Centauri, is one of them.`)],
+      ],
+    }
+  }
+  return {
+    name, kind, wikipedia: 'https://en.wikipedia.org/wiki/Milky_Way',
+    facts: [
+      fact(tr('Stars'), tr('About 100 billion'), 'milkyWay'), fact(tr('Width of its disk'), tr('About 100,000 light-years'), 'milkyWay'),
+      fact(tr('From the Sun to its center'), tr`${sig(CENTER_LY, 2)} light-years`, 'centerOrbits'),
+      fact(tr('One round of the Sun'), tr`About ${sig(ROUND_YEARS / 1e6, 1)} million years`, 'galaxyTurn'),
+    ],
+    more: { title: tr('Measured one by one'), facts: KINDS.map(({ id, name, mark, source }) => ({ ...fact(name, count.format(countOf(id)), source), mark })) },
+    notes: [
+      [note(tr('Each of these dots stands where it was measured. Colors and shapes only tell them apart. Most are on our side, because beyond the center, dust and distance hide almost everything.'), 'cepheids')],
+      [
+        note(tr('Nobody has seen the Milky Way from outside. The glow is a model of where the mass of its stars is, made from star counts and from how stars and gas move. Dust and spiral arms are not in it.'), 'galaxyModel', 'galaxyBar'),
+        note(tr('It is far brighter than an eye would see it, and has the color of the galaxy as a whole everywhere.'), 'galaxyColor'),
+      ],
+      [
+        note(tr('The lines are spiral arms, drawn only as far as they were traced.'), 'arms'), note(tr('Other studies draw them differently.')),
+        note(tr('The top view looks down on Earth’s orbit. Out here, it turns until it looks down on the disk of the Milky Way.')),
+        note(tr`The circle around the Sun is ${count.format(2 * SEEN_LY)} light-years wide. Of the stars that the naked eye sees from Earth, 97 in 100 are inside.`, 'hyg', 'dr4', 'hipparcos'),
+      ],
+    ],
+  }
+}
+
+/** For a moment at which it exists. */
+export function aboutOf(id: Thing['id'], t: number, system: SolarSystem, table: StarTable): About {
+  const [group, orbit, border, figure] = [groupOf(id), orbitOf(id), borderOf(id), figureOf(id)]
+  if (group) return groupAbout(group)
+  if (orbit) return { ...orbit, kind: tr(orbit.kind), facts: orbitFacts(orbit, t), notes: orbitNotes(orbit, t).map((n) => [n]) }
+  if (border) return { ...border, kind: border.where, facts: borderFacts(border, system), notes: borderNotes(border).map((n) => [n]) }
+  if (figure) return figureAbout(figure, t, system, table)
+  if (vistaOf(id)) return vistaAbout(id as VistaId, table)
+  return { ...info(id as BodyId), kind: tr(info(id as BodyId).kind), facts: facts(id as BodyId, t, system), notes: noteOf(id as BodyId, system).map((n) => [n]) }
+}
