@@ -60,9 +60,9 @@ function mapNasaPhotos(data, limit = 4) {
   return out
 }
 
-async function fetchApod() {
+async function fetchApod(apiKey) {
   return cached('feed:apod', 6 * 3600e3, async () => {
-    const key = process.env.NASA_API_KEY || 'DEMO_KEY'
+    const key = apiKey || (typeof process !== 'undefined' ? process.env?.NASA_API_KEY : '') || 'DEMO_KEY'
     try {
       const a = await getJson(`https://api.nasa.gov/planetary/apod?api_key=${encodeURIComponent(key)}`, 4000)
       if (a?.media_type === 'image' && a?.url) {
@@ -473,7 +473,7 @@ export default async function handler(req, res) {
     }
     // mode=feed
     const [apod, asteroids, weather, events, news] = await Promise.allSettled([
-      fetchApod(),
+      fetchApod(req.env?.NASA_API_KEY),
       fetchAsteroids(),
       fetchWeather(),
       fetchEvents(),

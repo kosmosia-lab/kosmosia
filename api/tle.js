@@ -29,7 +29,11 @@ export default async function handler(req,res){
     try{  // saved copy on disk (local/dev/preview) or served from this same site
       let j;
       try {
-        j = JSON.parse(await readFile(path.resolve(process.cwd(), 'public/space-atlas/data/tle.json'), 'utf8'));
+        if (req.env?.ASSETS) {
+          j = await (await req.env.ASSETS.fetch(new Request(new URL('/space-atlas/data/tle.json', req.origin)))).json();
+        } else {
+          j = JSON.parse(await readFile(path.resolve(process.cwd(), 'public/space-atlas/data/tle.json'), 'utf8'));
+        }
       } catch {
         const host=process.env.VERCEL_PROJECT_PRODUCTION_URL||'orbitals-app.vercel.app';
         j=await (await get(`https://${host}/data/tle.json`,15000)).json();

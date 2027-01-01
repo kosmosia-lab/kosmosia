@@ -33,3 +33,6 @@ shape-src/
 
 # Legacy Space Atlas source snapshot (kept locally only; standalone app lives in kosmosia-lab/astronava)
 atlas-src/
+
+# Cloudflare Wrangler local state and dry-run output
+.wrangler/
