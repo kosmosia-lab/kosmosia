@@ -1,0 +1,157 @@
+import type { BodyId } from './bodies.ts'
+import { SOURCES, sourceUrl, type SourceId } from './facts.ts'
+import { feedback } from './feedback.ts'
+import { tr } from './words.ts'
+
+/**
+ * Icons on a 24 px grid: filled, with right angles and full circles. Top and tilted are the same square, seen from above
+ * and from the side. What moves by itself is a part of its own, in the order that motion.ts counts them.
+ */
+const ICONS = {
+  menu: '<path d="M3 4h18v4H3z"/><path d="M3 10h12v4H3z"/><path d="M3 16h18v4H3z"/>',
+  find: '<path fill-rule="evenodd" d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm0 4.4a3.6 3.6 0 1 1 0 7.2 3.6 3.6 0 0 1 0-7.2z"/><path d="m16.2 18.4 2.2-2.2 4.4 4.4-2.2 2.2z"/>',
+  overview: '<circle cx="12" cy="12" r="3.6"/><g><path d="M12 1.5v3A7.5 7.5 0 1 0 19.5 12h3A10.5 10.5 0 1 1 12 1.5z"/><circle cx="18.2" cy="5.8" r="3"/></g>',
+  galaxy: '<circle cx="12" cy="12" r="2.9"/><g><path d="M22.5 13.2C22.5 6.4 17.6 2.6 12.2 2.6 7.6 2.6 4.4 5.6 4 9.2c2-2.4 4.6-3.3 7.4-3.1 4.6.3 7.6 3 7.7 7.1z"/><path d="M1.5 10.8c0 6.8 4.9 10.6 10.3 10.6 4.6 0 7.8-3 8.2-6.6-2 2.4-4.6 3.3-7.4 3.1-4.6-.3-7.6-3-7.7-7.1z"/></g>',
+  row: '<circle cx="2.2" cy="12" r="1.7"/><circle cx="8" cy="12" r="3"/><circle cx="17.8" cy="12" r="5.7"/>',
+  top: '<path fill-rule="evenodd" d="M3 3h18v18H3zM8.5 8.5v7h7v-7z"/>',
+  iso: '<path fill-rule="evenodd" d="M12 4 24 12 12 20 0 12zM12 9l-4.5 3 4.5 3 4.5-3z"/>',
+  free: '<g><path d="M21.5 2.5 2 10.2l7.7 2.6z"/><path d="M21.5 2.5 13.8 22l-2.6-7.7z"/></g>',
+  turn: '<path d="M12 4.2a8.8 8.8 0 1 0 8.8 8.8h-3.2A5.6 5.6 0 1 1 12 7.4V11l6.5-5.2L12 .6z"/>',
+  // An eye with the angles of the other views, crossed out like the note below.
+  hide: '<path fill-rule="evenodd" d="M6.8 5h10.4L24 12l-6.8 7H6.8L0 12zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/><path stroke="#000" stroke-width="2.4" paint-order="stroke" d="M2.6 .6 23.4 21.4l-2 2L.6 2.6z"/>',
+  light: '<path d="M1 10.5h2v3H1z"/><path d="M5 10.5h3v3H5z"/><path d="M10 10.5h3.5v3H10z"/><path d="M15 5l8 7-8 7z"/>',
+  flash: '<circle cx="12" cy="12" r="3.6"/><path d="M4.6 4.6 6.7 6.7a7.5 7.5 0 0 0 0 10.6l-2.1 2.1a10.5 10.5 0 0 1 0-14.8zM19.4 4.6a10.5 10.5 0 0 1 0 14.8l-2.1-2.1a7.5 7.5 0 0 0 0-10.6z"/>',
+  share: '<path d="M3 7h7v3H6v8h12v-4h3v7H3z"/><path d="M12.5 3H21v8.5l-3-3-5.8 5.8-2.5-2.5L15.5 6z"/>',
+  details: '<path fill-rule="evenodd" d="M3 3h18v18H3zM7 7h10v2H7zM7 11h10v2H7zM7 15h6v2H7z"/>',
+  // A spacecraft with a wing on each side.
+  craft: '<path d="M8.5 6h7v12h-7z"/><g><path d="M0 8.5h7v7H0z"/><path d="M17 8.5h7v7h-7z"/></g>',
+  // The brackets around what is chosen.
+  center: '<path d="M2 2h7v3H5v4H2zM15 2h7v7h-3V5h-4zM2 15h3v4h4v3H2zM19 15h3v7h-7v-3h4z"/><circle cx="12" cy="12" r="3.2"/>',
+  close: '<path d="m5 2.8 7 7 7-7L21.2 5l-7 7 7 7-2.2 2.2-7-7-7 7L2.8 19l7-7-7-7z"/>',
+  back: '<path d="M12.5 2.5 15 5l-5.2 5.2H22v3.6H9.8L15 19l-2.5 2.5L3 12z"/>',
+  pause: '<path d="M5 4h5v16H5z"/><path d="M14 4h5v16h-5z"/>',
+  play: '<path d="M6 3l15 9-15 9z"/>',
+  slower: '<path d="M12 5v14L2 12z"/><path d="M22 5v14l-9-7z"/>',
+  faster: '<path d="M12 5v14l10-7z"/><path d="M2 5v14l9-7z"/>',
+  now: '<path d="M4 4l12 8-12 8z"/><path d="M17.5 4H21v16h-3.5z"/>',
+  tour: '<path d="M4 2h3v20H4z"/><path d="M9 3h13l-4.5 5L22 13H9z"/>',
+  options: '<path d="M2 4.5h8V7H2zM18 4.5h4V7h-4zM2 17h3v2.5H2zM13 17h9v2.5h-9z"/><path d="M12 2h4v7.5h-4z"/><path d="M7 14.5h4V22H7z"/>',
+  music: '<g><path d="M8 3h13v12.5h-3V8h-7v10.5H8z"/><circle cx="7.2" cy="18.3" r="3.8"/><circle cx="17.2" cy="15.3" r="3.8"/></g>',
+  // The dark edge of the bar cuts through the note.
+  mute: '<g><path d="M8 3h13v12.5h-3V8h-7v10.5H8z"/><circle cx="7.2" cy="18.3" r="3.8"/><circle cx="17.2" cy="15.3" r="3.8"/></g><path stroke="#000" stroke-width="2.4" paint-order="stroke" d="M2.6 .6 23.4 21.4l-2 2L.6 2.6z"/>',
+  sources: '<path d="M2 4h9v16H2z"/><path d="M13 4h9v16h-9z"/>',
+  feedback: '<path d="M2 3h20v14H11l-5 5v-5H2z"/>',
+  about: '<path fill-rule="evenodd" d="M3 3h18v18H3zM10.5 6h3v3h-3zM10.5 10.5h3V18h-3z"/>',
+} as const
+export type IconName = keyof typeof ICONS
+
+export const icon = (name: IconName) => `<svg class="icon" data-name="${name}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`
+
+export function node<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', ...children: (Node | string)[]) {
+  const el = document.createElement(tag)
+  if (className) el.className = className
+  el.append(...children)
+  return el
+}
+
+export function button(content: string, onClick: () => void, className = '') {
+  const el = node('button', className, content)
+  el.type = 'button'
+  el.addEventListener('click', onClick)
+  return el
+}
+
+/** Puts an icon before the words of a button, in place of the one it had. */
+export function setIcon(el: HTMLElement, name: IconName) {
+  el.querySelector('.icon')?.remove()
+  el.insertAdjacentHTML('afterbegin', icon(name))
+  el.dataset.icon = name
+}
+
+/** An icon that says enough by itself. Its name shows on hover, to the keyboard, and to screen readers. */
+export function iconButton(name: IconName, label: string, onClick: () => void, className = '') {
+  const el = button('', onClick, className)
+  setIcon(el, name)
+  el.ariaLabel = label
+  return el
+}
+
+/** The same for a bar, where a short word stands below the icon. */
+export function barButton(name: IconName, short: string, label: string, onClick: () => void, className = '') {
+  const el = iconButton(name, label, onClick, className)
+  el.append(node('small', '', short))
+  return el
+}
+
+/** The main action, with an icon before its words. */
+export function mainButton(name: IconName, words: string, onClick: () => void, className = 'go') {
+  const el = button('', onClick, className)
+  el.innerHTML = icon(name)
+  el.append(node('span', '', words))
+  return el
+}
+
+/** An icon within a sentence, and the words it stands for. */
+export function glyph(name: IconName, words: string) {
+  const el = node('span', 'glyph')
+  el.innerHTML = icon(name)
+  el.append(node('span', 'unseen', `${words} `))
+  return el
+}
+
+export function link(href: string, ...children: (Node | string)[]) {
+  const el = node('a', '', ...children)
+  Object.assign(el, { href, target: '_blank', rel: 'noopener' })
+  return el
+}
+
+/** A link to a form for feedback. It takes along what is in view when somebody follows it. */
+export function feedbackLink(text: string, form: Parameters<typeof feedback>[0], view: () => string) {
+  const el = link(feedback(form), text)
+  for (const type of ['click', 'auxclick', 'contextmenu']) el.addEventListener(type, () => { el.href = feedback(form, view()) })
+  return el
+}
+
+/** Numbered references like on Wikipedia: small links beside each value, names at the end. */
+export class References {
+  private used: SourceId[] = []
+  private readonly about: BodyId | null
+
+  constructor(about: BodyId | null = null) {
+    this.about = about
+  }
+
+  cite(ids: readonly SourceId[]) {
+    const el = node('sup')
+    // One source can give both parts of a value.
+    for (const id of new Set(ids)) {
+      if (!this.used.includes(id)) this.used.push(id)
+      const number = this.used.indexOf(id) + 1
+      const a = link(sourceUrl(id, this.about), String(number))
+      a.title = tr`Source ${number}: ${SOURCES[id].label}`
+      a.ariaLabel = a.title
+      el.append(a)
+    }
+    return el
+  }
+
+  /** All sources used so far and the article about the object, if it is about one, folded away until asked for. */
+  list(article?: HTMLAnchorElement) {
+    const list = node('ol', 'refs')
+    // Its values from Wikipedia come from the same article.
+    for (const id of this.used) list.append(node('li', '', article && id === 'wikipedia' ? article : link(sourceUrl(id, this.about), SOURCES[id].label)))
+    if (article && !list.contains(article)) list.append(node('li', '', article))
+    const fold = node('details', '', node('summary', '', tr('Sources'), node('span', '', String(list.children.length))), list)
+    // Opening happens at the lower edge of a card: keep the list in view while it unfolds.
+    fold.addEventListener('toggle', () => {
+      const end = performance.now() + 300
+      const follow = () => {
+        if (!fold.open || !fold.isConnected) return
+        fold.scrollIntoView({ block: 'nearest' })
+        if (performance.now() < end) requestAnimationFrame(follow)
+      }
+      follow()
+    })
+    return fold
+  }
+}
