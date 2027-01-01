@@ -1,0 +1,344 @@
+CREDITS
+
+size-of-the-solar-system.fyi is a personal, non-commercial project. NASA, JPL, ESA and everyone else named here do not
+endorse it. The page of each object links to the sources of its values. Maps and measurements were changed for this
+site: resized, turned to a common longitude, and scaled to the measured average brightness and color of each body.
+
+
+The code of this site is under the MIT license. That does not cover anything named here: maps, measurements, star data,
+the pictures made from them, and the typeface stay under the terms of those who made them. Some are for non-commercial
+use only.
+
+
+Positions, sizes, masses, rotation
+
+  NASA/JPL Horizons, JPL Small-Body Database, JPL Solar System Dynamics (also the elements and the discovery of moons)
+  NASA NAIF and the missions Dawn, Hayabusa, Hayabusa2, and OSIRIS-REx (rotation of Ceres, Vesta, Itokawa, Ryugu, and
+  Bennu), Lowry et al. 2014 (how sunlight speeds up Itokawa), Shepard et al. 2021 (rotation of Psyche), DAMIT (rotation
+  of Pallas, Juno, Hygiea, and Kleopatra, see below under Shapes), ESA SPICE Service and the Rosetta mission (rotation of
+  Lutetia), New Horizons, NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute, via NASA
+  NAIF (rotation and place of Arrokoth), M. Tiscareno 2013 and 2018 (rotation of Daphnis, Methone, Pallene, and Aegaeon, Cassini, via NASA NAIF),
+  Gomes-Júnior et al. 2020 (rotation of Phoebe), Ortiz et al. 2017 and 2026, Proudfoot et al. 2026 (rotation of Haumea)
+  The articles of Wikipedia on each object, and the papers they name
+  Gravity of the flat shapes of Jupiter (Durante et al. 2020), Saturn (Iess et al. 2019), Uranus (Jacobson 2014) and
+  Neptune (Jacobson 2009), for the motion of their outer moons
+
+
+Maps
+
+  Mercury             NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington
+                      (MESSENGER), via NASA Trek
+  Venus               No map
+  Sun                 Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams.
+                      Changed: put together from 28 pictures, without their false colors and the darker edge.
+                      Not for scientific analysis
+  Earth               NASA Earth Observatory, Blue Marble Next Generation, R. Stockli
+                      Lights at night: NASA Earth Observatory, Black Marble 2016, Joshua Stevens, using Suomi NPP
+                      VIIRS data from Miguel Román, NASA GSFC
+  Moon                NASA Scientific Visualization Studio, CGI Moon Kit, from Lunar Reconnaissance Orbiter data
+  Mars                NASA/JPL/USGS (Viking orbiters)
+                      Brightness of regions: Christensen et al. 2001 (Mars Global Surveyor, NASA/JPL/ASU), via USGS
+                      Tint of regions: figure 1 of Liu, J., et al., 2024, A 76-m per pixel global color image dataset and
+                      map of Mars by Tianwen-1, Science Bulletin 69, 2183, https://doi.org/10.1016/j.scib.2024.04.045.
+                      License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: only its broad
+                      differences in tint are used, and their strength is adjusted.
+  Phobos              ESA/DLR/FU Berlin (Mars Express) and NASA (Viking), Willner et al. 2008,
+                      https://doi.org/10.1051/0004-6361:200809787, via USGS
+                      ESA, DLR, and FU Berlin share the pictures of this camera under CC BY-SA 3.0 IGO,
+                      https://creativecommons.org/licenses/by-sa/3.0/igo/. Changed: size, file format, and brightness.
+                      phobos-*.webp and the preview picture of Phobos are shared under the same license
+  Ceres               NASA/JPL-Caltech/UCLA/MPS/DLR/IDA (Dawn), via USGS
+  Vesta               NASA/JPL-Caltech/UCLA/MPS/DLR/IDA (Dawn), via NASA Trek
+  Eros                Golish et al. 2023, from NASA NEAR Shoemaker data, via USGS
+  Ryugu               ISAS/JAXA, Global Base Map Images of Ryugu, albedo map in the v band, by the Lunar and Planetary
+                      Exploration Data Analysis group, https://jlpeda.jaxa.jp/en/product/archive/detail_02/. Yokota et
+                      al. 2021, https://doi.org/10.3847/PSJ/ac14ba. Free to use with credit under the ISAS Data Policy,
+                      https://www.isas.jaxa.jp/en/researchers/data-policy/. Changed: size, file format, and brightness,
+                      places without a value filled with the average
+  Bennu               Golish et al. 2021, https://doi.org/10.1016/j.icarus.2020.114133 (OSIRIS-REx, NASA/University of
+                      Arizona), via USGS
+  Jupiter, Saturn     Hubble OPAL program, see below
+  Io, Europa,
+  Ganymede, Callisto  NASA/JPL/USGS (Voyager, Galileo)
+  Mimas, Phoebe       NASA/JPL-Caltech/Space Science Institute (Cassini)
+  Enceladus           Schenk, P. M., McKinnon, W. B., 2024, Icarus 408, 115827,
+                      https://doi.org/10.1016/j.icarus.2023.115827, via USGS
+  Tethys, Dione,
+  Rhea, Iapetus       NASA/JPL-Caltech/Space Science Institute/Lunar and Planetary Institute, P. Schenk (Cassini)
+  Miranda, Ariel, Umbriel,
+  Titania, Oberon     Caltech/JPL/USGS (Voyager 2)
+  Triton              NASA/JPL-Caltech/Lunar and Planetary Institute, P. Schenk (Voyager 2), via USGS
+  Pluto, Charon       NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute/
+                      Lunar and Planetary Institute (New Horizons), via USGS
+
+
+Shapes (shape-*.bin, shapes.json)
+
+  From NASA's Navigation and Ancillary Information Facility, https://naif.jpl.nasa.gov/pub/naif/, except for Lutetia,
+  Pallas, Juno, Hygiea, Kleopatra, Ida, and the moons of Saturn.
+  Changed: heights on an even net of longitudes and latitudes instead of triangles, with less detail and another format.
+  What is wrong with them is the fault of this site and not of their makers.
+
+  Phobos              Willner, K., Shi, X., Oberst, J., 2014, Planetary and Space Science 102, 51,
+                      https://doi.org/10.1016/j.pss.2013.12.006 (TU Berlin, DLR; Mars Express, ESA/DLR/FU Berlin, and
+                      Viking, NASA)
+  Deimos              Thomas, P. C., 1993, Icarus 105, 326, https://doi.org/10.1006/icar.1993.1130 (Viking, NASA),
+                      via the ESA SPICE Service and the Mars Express team. License of their file, and of
+                      shape-deimos.bin: CC BY-NC 3.0 IGO, https://creativecommons.org/licenses/by-nc/3.0/igo/
+  Eros                Gaskell, R. W., 2008, Gaskell Eros Shape Model V1.0, NEAR-A-MSI-5-EROSSHAPE-V1.0, NASA Planetary
+                      Data System
+  Itokawa             Gaskell, R., Saito, J., Ishiguro, M., Kubota, T., Hashimoto, T., Hirata, N., Abe, S., Barnouin-Jha,
+                      O., Scheeres, D., 2008, Gaskell Itokawa Shape Model V1.0, HAY-A-AMICA-5-ITOKAWASHAPE-V1.0, NASA
+                      Planetary Data System (Hayabusa, JAXA)
+  Ryugu               Hayabusa2 Shape Model Team, 2020 (N. Hirata, S. Tanaka, N. Nishikawa, Kobe University, and others;
+                      JAXA). Watanabe et al. 2019, https://doi.org/10.1126/science.aav8032
+  Bennu               OSIRIS-REx Altimetry Working Group, version 21, 2021 (NASA/University of Arizona, York University,
+                      Johns Hopkins University Applied Physics Laboratory). Daly et al. 2020,
+                      https://doi.org/10.1126/sciadv.abd3649
+  Vesta               Dawn Gravity Science Team, 2022 (NASA/JPL-Caltech). Park et al. 2025,
+                      https://doi.org/10.1038/s41550-025-02533-7
+  Pallas              Marsset, M., et al., 2020, Nature Astronomy 4, 569, https://doi.org/10.1038/s41550-019-1007-5, via
+                      DAMIT, Astronomical Institute of the Charles University, J. Durech, V. Sidorin, model 4395,
+                      https://damit.cuni.cz/projects/damit/. License: CC BY 4.0,
+                      https://creativecommons.org/licenses/by/4.0/. shape-pallas.bin is shared under the same license
+  Juno                Viikinkoski, M., et al., 2015, Astronomy & Astrophysics 581, L3,
+                      https://doi.org/10.1051/0004-6361/201526626, via DAMIT, model 786. License, also of
+                      shape-juno.bin: CC BY 4.0. Changed: moved to its center of volume
+  Hygiea              Vernazza, P., et al., 2020, Nature Astronomy 4, 136, https://doi.org/10.1038/s41550-019-0915-8,
+                      via DAMIT, model 4392. License, also of shape-hygiea.bin: CC BY 4.0
+  Kleopatra           Hanuš, J., et al., 2017, Astronomy & Astrophysics 601, A114,
+                      https://doi.org/10.1051/0004-6361/201629956, via DAMIT, model 1826. License, also of
+                      shape-kleopatra.bin: CC BY 4.0
+                      The tests of this site compare Juno, Kleopatra, and Lutetia with measured light from DAMIT
+                      (tests/fixtures/horizons.json), CC BY 4.0, too. Changed: a few nights of it, with fewer points
+  Lutetia             Sierks, H., et al., 2011, Science 334, 487, https://doi.org/10.1126/science.1207325. Farnham, T. L.,
+                      2013, Shape Model of Asteroid 21 Lutetia, RO-A-OSINAC/OSIWAC-5-LUTETIA-SHAPE-V1.0, NASA Planetary
+                      Data System (Rosetta, ESA/MPS for OSIRIS Team), via the ESA SPICE Service. License of their file,
+                      and of shape-lutetia.bin: CC BY-NC 3.0 IGO, https://creativecommons.org/licenses/by-nc/3.0/igo/
+  Arrokoth            Porter, S. B., et al., 2026, The Shape of (486958) Arrokoth, https://arxiv.org/abs/2605.30069
+                      (New Horizons, NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research
+                      Institute)
+  Nix                 Porter, S., 2021, Shape Model of Nix, https://doi.org/10.6084/m9.figshare.12779948 (New Horizons,
+                      NASA). License, also of shape-nix.bin: CC BY 4.0. Changed: half as large, as its description says,
+                      moved to its center of volume, and turned into a coarser table of heights
+  Psyche              Shepard, M. K., et al., 2021, The Planetary Science Journal 2, 125,
+                      https://doi.org/10.3847/PSJ/abfdba, via the Psyche mission
+  Ida                 Thomas, P. C., et al., 1996, Icarus 120, 20, https://doi.org/10.1006/icar.1996.0033 (Galileo, NASA).
+                      Small Body Optical Shapes Bundle V1.0, NASA Planetary Data System,
+                      https://doi.org/10.26033/g5e0-kh52
+  Mimas               Weirich, J. R., Gaskell, R. W., Palmer, E. E., Domingue Lorin, D., 2025, Mimas SPC Shape Model and
+                      Assessment Products Bundle, NASA Planetary Data System, https://doi.org/10.26033/y8wv-r303
+                      (Cassini, NASA)
+  Phoebe              Weirich, J. R., Gaskell, R. W., Palmer, E. E., Domingue Lorin, D., Hare, T., 2023, Phoebe SPC Shape
+                      Model and Assessment Products Bundle V1.0, NASA Planetary Data System,
+                      https://doi.org/10.26033/3k3c-5713 (Cassini, NASA)
+  Janus, Epimetheus, Prometheus, Pandora, Atlas, Pan, Daphnis, Telesto, Calypso, Helene, Hyperion
+                      Thomas, P., Joseph, J., Ansty, T., 2018, Saturn Small Moon Shape Models V1.0, NASA Planetary Data
+                      System, https://doi.org/10.26033/ewy3-jy61 (Cassini, NASA)
+
+
+Models of spacecraft (craft-*.bin, craft-*.webp, craft.json)
+
+  Voyager, Cassini, New Horizons, Juno, Europa Clipper, Parker Solar Probe
+                      NASA Visualization Technology Applications and Development (VTAD),
+                      https://science.nasa.gov/resource/voyager-3d-model/ and the pages like it for the others
+  Pioneer             NASA/JPL/Eyes on the Solar System, https://science.nasa.gov/3d-resources/pioneer/
+  Galileo             NASA/JPL/Solar System Simulator, https://science.nasa.gov/3d-resources/galileo/, with parts from
+                      https://github.com/nasa/NASA-3D-Resources (3D Printing/Galileo)
+  Ulysses             NASA/Brian E. Kumanchik, NASA/Christian A. Lopez, https://science.nasa.gov/3d-resources/ulysses/
+  MESSENGER           NASA, https://science.nasa.gov/3d-resources/
+  DART                NASA, https://science.nasa.gov/3d-resources/double-asteroid-redirection-test-dart/
+  James Webb          NASA/Goddard Space Flight Center,
+                      https://science.nasa.gov/3d-resources/james-webb-space-telescope-a/
+  Juice, BepiColombo  ESA SPICE Service and the teams of both missions,
+                      https://spiftp.esac.esa.int/data/SPICE/JUICE/kernels/dsk/ and
+                      https://spiftp.esac.esa.int/data/SPICE/BEPICOLOMBO/kernels/dsk/
+                      Creative Commons Attribution-NonCommercial 3.0 IGO (CC BY-NC 3.0 IGO),
+                      https://creativecommons.org/licenses/by-nc/3.0/igo/
+
+  Changed: size, file format, colors, and shine. Parts that were there at different times are apart, and panels can turn.
+  James Webb, Europa Clipper, DART, Juice, and BepiColombo have fewer triangles. The long antennas of Voyager, the wires
+  and a boom of Ulysses, the boom of MESSENGER, and the probe of Galileo are brought to their real size. The radar
+  antennas of Europa Clipper are moved to the other edge of its panels, and the small dish of Juice to its mount. One part
+  of the flap at the end of James Webb is replaced by the mirror image of another. The files made from the models of ESA
+  are under the same license as those.
+
+
+Hubble OPAL program: clouds of Jupiter and Saturn, brightness and color of the rings
+
+  NASA, ESA, A. A. Simon, M. H. Wong. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: colors calculated from single filters, bands of Saturn averaged, rings measured from the pictures.
+
+  This work used data acquired from the NASA/ESA HST Space Telescope, associated with OPAL program (PI: Simon, GO13937),
+  and archived by the Space Telescope Science Institute, which is operated by the Association of Universities for
+  Research in Astronomy, Inc., under NASA contract NAS 5-26555. All maps are available at
+  http://dx.doi.org/10.17909/T9G593.
+
+
+Opacity of Saturn's rings
+
+  Colwell, J. E., Jerousek, R. G., Becker, T. M., Esposito, L. W., Cassini Orbiter Saturn UVIS Ring Stellar
+  Occultations 3.0, CO-SR-UVIS-HSP-2/4-OCC-V3.0, NASA Planetary Data System, 2020
+
+
+Rings of Jupiter, Uranus and Neptune
+
+  Edges, shapes       de Pater et al. 2018 (Jupiter and Neptune), French et al. 2024, Showalter & Lissauer 2005
+  Densities           the same, NASA Ring-Moon Systems Node, NASA Space Science Data Coordinated Archive
+  Neptune's arcs      Souami et al. 2022 and 2026, Wikipedia
+  How dark they are   Gibbard et al. 2005
+
+
+Color of asteroids
+
+  ESA Gaia DR3. License: CC BY-NC 3.0 IGO, https://creativecommons.org/licenses/by-nc/3.0/igo/
+  Changed: spectra turned into one color each.
+
+  This work has made use of data from the European Space Agency (ESA) mission Gaia (https://www.cosmos.esa.int/gaia),
+  processed by the Gaia Data Processing and Analysis Consortium (DPAC,
+  https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC has been provided by national institutions,
+  in particular the institutions participating in the Gaia Multilateral Agreement.
+
+
+Other colors and brightnesses
+
+  Planets and Titan   Karkoschka 1994 via NMSU, Mallama et al. 2017
+  Moons               Kieffer & Stone 2005 with coefficients from rimopy (LGPL-3.0, Roman et al. 2020,
+                      https://doi.org/10.5194/amt-13-6293-2020), Fornasier et al. 2024, Mayorga et al. 2020,
+                      Filacchione et al. 2022, Pena et al. 2022, Grav et al. 2003 and 2004, DeColibus et al. 2026,
+                      Hicks et al. 2022
+  Dwarf planets       Hainaut et al. 2012
+  Arrokoth            Grundy et al. 2020, Hofgartner et al. 2021
+  Nix, Hydra          Weaver et al. 2016, https://arxiv.org/abs/1604.05366
+  Asteroids           Hergenrother et al. 2013, Moskovitz et al. 2023, Reddy et al. 2022
+  The eye             CIE 1931 colour-matching functions, 2 degree observer, International Commission on Illumination.
+                      License: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+  Sun                 Hestroffer & Magnan 1998, Baumbach 1937
+  Air of Earth        Bruneton 2017, Hillaire 2020
+  Haze of Titan       Tomasko et al. 2008 and 2009 as given by West et al. 2014, Doose et al. 2016, García Muñoz et al. 2017
+  Dust of Mars        Chen-Chen et al. 2019, Thomas et al. 2025, Määttänen et al. 2024, Montabone et al. 2015, Conrath 1975,
+                      Forget et al. 1999, Martikainen et al. 2023, Wolff et al. 2009 as given by Khuller et al. 2021.
+                      License of the last: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: how dark the dust
+                      is was worked out from it.
+  Haze of Pluto       Kutsop et al. 2021. License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Changed: a smooth
+                      curve was fitted to their measurements.
+  Clouds of Venus     Hansen & Hovenier 1974, García Muñoz & Mills 2012
+
+
+Invisible borders
+
+  Heliosphere         Reisenfeld et al. 2021, A Three-dimensional Map of the Heliosphere from IBEX, ApJS 254, 40,
+                      https://doi.org/10.3847/1538-4365/abf658: 56 distances from its supplemental table, joined by a
+                      smooth surface. (c) 2021 The American Astronomical Society. All rights reserved. The table and
+                      borders.json, which holds its values, are not free to use under the license of this site
+  Magnetic fields     Formulas and sizes of Korth et al. 2015, Shue et al. 1998, Rutala et al. 2025, Pilkington et al.
+                      2015, Masters 2014, Ness et al. 1986 and 1989
+  Oort cloud          Range of distances from NASA
+
+
+Milky Way in the sky
+
+  NASA/Goddard Space Flight Center Scientific Visualization Studio, Deep Star Maps 2020, https://svs.gsfc.nasa.gov/4851.
+  Gaia DR2: ESA/Gaia/DPAC, with the acknowledgment above. Changed: other file format, less light, smoother around the poles of the map.
+
+
+Milky Way from outside (galaxy.bin)
+
+  Cepheids            Skowron et al. 2025, ApJS 278, 57, https://doi.org/10.3847/1538-4365/adc3f3, from VizieR
+  Open star clusters  Hunt & Reffert 2024, A&A 686, A42, https://doi.org/10.1051/0004-6361/202348662, from VizieR
+  Where stars are     Reid et al. 2019, ApJ 885, 131, https://doi.org/10.3847/1538-4357/ab4a11, from VizieR, and the
+  born, and arms      arms from its Table 2
+  Globular clusters   Baumgardt & Vasiliev 2021, https://people.smp.uq.edu.au/HolgerBaumgardt/globular/
+  Glow                Formulas of Hunter et al. 2024, https://arxiv.org/abs/2403.18000, and Sormani et al. 2022,
+                      https://arxiv.org/abs/2204.13114. Color from Licquia et al. 2015, https://arxiv.org/abs/1508.04446
+                      Changed: only certain ones, as places in space.
+
+
+Center of the Milky Way (center.json)
+
+  Black hole          GRAVITY Collaboration 2024, A&A 692, A242, https://arxiv.org/abs/2409.12261. Motion: Reid &
+                      Brunthaler 2020, ApJ 892, 39, https://arxiv.org/abs/2001.04386, and Reid et al. 2019, as above
+  Ring of light       Event Horizon Telescope Collaboration 2022, ApJL 930, L12, https://doi.org/10.3847/2041-8213/ac6674
+  Gas (glow-*.webp)   Calculated by this site. Model: Broderick et al. 2011, https://arxiv.org/abs/1011.2770. Numbers: Event
+                      Horizon Telescope Collaboration 2022, paper V, https://arxiv.org/abs/2311.09478. Axis: GRAVITY
+                      Collaboration 2023, https://arxiv.org/abs/2307.11821
+  Orbits of stars     GRAVITY Collaboration 2024, as above, and 2022, A&A 657, L12, https://arxiv.org/abs/2112.07478.
+                      Von Fellenberg et al. 2022, ApJL 932, L6, https://doi.org/10.3847/2041-8213/ac68ef, and Gillessen
+                      et al. 2017, ApJ 837, 30, https://doi.org/10.3847/1538-4357/aa5c41, both from VizieR
+                      Changed: only those that two papers agree on, as ellipses in space.
+
+
+Stars
+
+  Which stars, where in the sky, how bright, their colors, some speeds, and names (stars.bin, stars.json)
+                      HYG 4.4 by astronexus, https://codeberg.org/astronexus/hyg, commit 53e3df3. Changed: only the stars
+                      for the naked eye and the near ones, in another form, with official names and links to articles.
+                      The distances below decided which faint ones are near, and which stars have a name. Shared under
+                      the same license: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+  Official names      International Astronomical Union, Working Group on Star Names, https://exopla.net, December 2026
+  Articles            Titles from English Wikipedia, December 2026
+  Distances and motions (distances.bin)
+                      Gaia data release 4, ESA/Gaia/DPAC, CC BY-NC 3.0 IGO, with the acknowledgment above, and Hipparcos,
+                      the new reduction, van Leeuwen 2007. Changed: from parallax to light-years, motions rounded.
+                      Alpha Centauri: Akeson et al. 2021. Betelgeuse: Harper et al. 2017. Castor: Torres et al. 2022
+  Sizes and temperatures (suns.json), for non-commercial use, because of the distances from Gaia in them
+                      Baines et al. 2018, 2021 and 2025, Boyajian et al. 2012 and 2013, Rains et al. 2020, Rabus et
+                      al. 2019, Kervella et al. 2008, 2016 and 2017, and others: the card of a star names its papers.
+                      PASTEL catalogue of temperatures, Soubiran et al. 2016. All via VizieR, CDS, Strasbourg
+                      Color and edge: models of Castelli & Kurucz 2004 and PHOENIX via the Space Telescope Science
+                      Institute, Claret & Bloemen 2011
+                      Number of planets: NASA Exoplanet Archive, operated by the California Institute of Technology under
+                      contract with NASA under the Exoplanet Exploration Program, December 2026
+  Estimated sizes, letters, and numbers (estimates.json, catalog.json), for non-commercial use, because of the sizes and
+  distances from Gaia in them
+                      This research has made use of the Jean-Marie Mariotti Center JSDC catalogue, which involves the
+                      JMDC catalogue, available at http://www.jmmc.fr/jsdc. Chelli et al. 2016, A&A 589, A112, https://arxiv.org/abs/1604.07700
+                      Sizes and temperatures from Gaia data release 4, ESA/Gaia/DPAC, CC BY-NC 3.0 IGO, with the
+                      acknowledgment above. Temperatures: PASTEL, as above, and McDonald et al. 2012, MNRAS 427, 343,
+                      https://arxiv.org/abs/1208.2037
+                      Doubles: this research has made use of the Washington Double Star Catalog maintained at the U.S. Naval
+                      Observatory. Letters, numbers, and spectral types: Bright Star Catalogue, Hoffleit & Warren 1991,
+                      Hipparcos, ESA 1997, and Gaia's table of the nearest stars. Measured sizes of some: Baines et al.
+                      2018, 2021 and 2025, and Boyajian et al. 2012. Borders of the constellations: Roman 1987, PASP 99, 695. All via VizieR, CDS, Strasbourg,
+                      but Gaia. Color and edge as for the measured stars. Number of planets: as above
+                      Changed: sizes brought to the distances shown here, and left out where sources disagree.
+  Orbits of pairs (pairs.json), for non-commercial use, because of the places from Gaia in them
+                      Places, distances and motions: ESA/Gaia/DPAC and Hipparcos, as for distances.bin
+                      Orbits: Gaia Collaboration 2026, https://arxiv.org/abs/2612.03619, CC BY 4.0,
+                      https://creativecommons.org/licenses/by/4.0/. Changed: some angles turned by 180 degrees, and
+                      places joined with orbits by others. Akeson et al. 2021, Bond et al. 2015 and 2017, Torres et al.
+                      2022, Mason et al. 2021, Mann et al. 2019, Izmailov 2019, Benedict et al. 2016. Speeds
+                      of some: Griffin 1998, Gontcharov 2006
+  Constellations (figures.json)
+                      Lines star by star: Stellarium, sky culture "Modern (IAU)", by the Stellarium team, after the
+                      figures by Alan MacRobert from the charts of the IAU and Sky & Telescope. Changed: numbers of
+                      stars.bin instead of Hipparcos numbers. Shared under the same license: CC BY-SA 4.0,
+                      https://creativecommons.org/licenses/by-sa/4.0/
+                      Where the Sun crosses the borders: calculated from the borders in d3-celestial, copyright (c) 2015
+                      Olaf Frohn, BSD 3-Clause License, https://github.com/ofrohn/d3-celestial/blob/master/LICENSE, after
+                      Davenhall & Leggett 1989, catalog VI/49 of the CDS
+
+
+Pictures for link previews (preview.jpg, and the folder previews/) and for the README (docs/pictures/)
+
+  Drawn by this site with the maps, rings, stars, and other data and the typeface named here, under the same terms.
+
+
+Music (in the folder music/), changed: converted to AAC, volume adjusted, and during playback
+crossfaded and without the almost silent first seconds
+
+  In the solar system   Music by Stellardrone, from the album "Light Years" (2013)
+                        https://stellardrone.bandcamp.com/album/light-years
+                        License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Beyond it             Music by Chris Zabriskie, from the album "I Want You to Think About Me", (c) 2026 Chris Zabriskie
+                        https://chriszabriskie.bandcamp.com/album/i-want-you-to-think-about-me
+                        https://chriszabriskie.com
+                        License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  The menu of the site lists every track. The artists do not endorse this site.
+
+
+Software and typeface
+
+  three.js, MIT license: see licenses.txt
+  Oxanium by Severin Meyer, SIL Open Font License: see oxanium-license.txt
+  Saira by the Saira Project Authors, for Vietnamese, SIL Open Font License: see saira-license.txt
