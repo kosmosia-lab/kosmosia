@@ -1,0 +1,58 @@
+{
+  "name": "kosmosia",
+  "private": true,
+  "version": "1.8.1",
+  "license": "MIT",
+  "repository": "github:kosmosia-lab/kosmosia",
+  "bugs": {
+    "url": "https://github.com/kosmosia-lab/kosmosia/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --test-timeout=30000",
+    "test:browser": "playwright test",
+    "check": "npm test && npm run build",
+    "data:borders": "node scripts/build-borders.ts",
+    "data:catalog": "node scripts/build-catalog.ts",
+    "data:center": "node scripts/build-center.ts",
+    "data:constants": "node scripts/build-constants.ts",
+    "data:craft": "node scripts/build-craft.ts",
+    "data:ephemeris": "node scripts/build-ephemeris.ts",
+    "data:fixtures": "node scripts/build-fixtures.ts",
+    "data:flights": "node scripts/build-flights.ts",
+    "data:galaxy": "node scripts/build-galaxy.ts",
+    "data:haze": "node scripts/build-haze.ts",
+    "data:hole": "node scripts/build-hole.ts",
+    "data:images": "node scripts/build-images.ts",
+    "data:music": "node scripts/build-music.ts",
+    "data:moons": "node scripts/build-moons.ts",
+    "data:orbits": "node scripts/build-orbits.ts",
+    "data:preview": "node scripts/build-preview.ts",
+    "data:rings": "node scripts/build-rings.ts",
+    "data:shapes": "node --max-old-space-size=8000 scripts/build-shapes.ts",
+    "data:sky": "node scripts/build-sky.ts",
+    "data:stars": "node scripts/build-stars.ts",
+    "data:swarm": "node scripts/build-swarm.ts",
+    "trailer": "node scripts/build-trailer.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/oxanium": "^5.3.1",
+    "@fontsource-variable/saira": "^5.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "@types/three": "^0.188.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

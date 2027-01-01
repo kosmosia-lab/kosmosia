@@ -1,0 +1,134 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { defineConfig, runnerImport, type Plugin } from 'vite'
+import { version } from './package.json' with { type: 'json' }
+
+const API_ROUTES = new Set(['launches', 'iss', 'sats', 'craft', 'boosters', 'media', 'facts', 'tle', 'nasa'])
+type ApiRes = ServerResponse & { status: (code: number) => ApiRes; json: (body: unknown) => ApiRes }
+type ApiHandler = (req: IncomingMessage, res: ApiRes) => Promise<void> | void
+const apiCache = new Map<string, ApiHandler>()
+
+/** Serves Space Atlas /api/* endpoints in both vite dev and vite preview. */
+const spaceAtlasApi: Plugin = {
+  name: 'space-atlas-api',
+  configureServer(server) {
+    server.middlewares.use(handleApi)
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use(handleApi)
+  },
+}
+
+async function handleApi(req: IncomingMessage, res: ServerResponse, next: () => void) {
+  const url = req.url ?? ''
+  if (!url.startsWith('/api/')) return next()
+  const name = url.slice(5).split(/[?/]/)[0]
+  if (!API_ROUTES.has(name)) {
+    res.statusCode = 404
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    res.end(JSON.stringify({ error: 'Not found' }))
+    return
+  }
+  const wrapped = Object.assign(res, {
+    status(code: number) {
+      res.statusCode = code
+      return wrapped
+    },
+    json(body: unknown) {
+      if (!res.headersSent) res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.end(JSON.stringify(body))
+      return wrapped
+    },
+  }) as ApiRes
+  try {
+    let handler = apiCache.get(name)
+    if (!handler) {
+      const mod = await import(pathToFileURL(path.resolve(process.cwd(), 'api', `${name}.js`)).href)
+      handler = mod.default as ApiHandler
+      apiCache.set(name, handler)
+    }
+    await handler(req, wrapped)
+  } catch (err) {
+    console.error(`[api/${name}]`, err)
+    if (!res.writableEnded) wrapped.status(502).json({ error: 'Upstream unavailable' })
+  }
+}
+
+/** Gives every object its page, see scripts/pages.ts. It needs the modules of the app, so Vite has to load it. */
+const load = () => runnerImport<typeof import('./scripts/pages.ts')>('./scripts/pages.ts', { logLevel: 'error' }).then(({ module }) => module)
+let loaded: ReturnType<typeof load> | undefined
+const pages: Plugin = {
+  name: 'pages',
+  enforce: 'post',
+  /** While developing, only the page somebody asks for. */
+  transformIndexHtml: {
+    order: 'pre',
+    async handler(html, { server, originalUrl }) {
+      if (!server) return
+      const { everything, fill, pageAt } = await (loaded ??= load())
+      return html.includes('<!-- article -->') ? fill(html, pageAt(originalUrl?.split(/[?#]/)[0] ?? '')) : html.replace('<!-- list -->', everything)
+    },
+  },
+  async generateBundle(_, bundle) {
+    const { everything, fill, pages, sitemap } = await load()
+    const html = (name: string) => {
+      const file = bundle[name]
+      if (file?.type !== 'asset') throw new Error(`${name} is missing.`)
+      return file
+    }
+    const list = html('objects/index.html')
+    list.source = String(list.source).replace('<!-- list -->', everything)
+    const index = String(html('index.html').source)
+    const all = pages()
+    for (const page of all) {
+      if (page.path) this.emitFile({ type: 'asset', fileName: `${page.path}index.html`, source: fill(index, page) })
+      else html('index.html').source = fill(index, page)
+    }
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap([...all, { path: 'objects/' }]) })
+  },
+}
+
+/** What is on main can be ahead of the site, so its pages lead to the docs of their own version. */
+const docs: Plugin = { name: 'docs', transformIndexHtml: (html) => html.replaceAll('/blob/main/docs/', `/blob/v${version}/docs/`) }
+
+/** Tells the service worker which files there are. */
+const offline: Plugin = {
+  name: 'offline',
+  enforce: 'post',
+  generateBundle(_, bundle) {
+    const files = Object.keys(bundle).filter((name) => name.startsWith('assets/'))
+    const mapOf = (name: string) => /^assets\/(.+)-(\d+)-[^/]+\.webp$/.exec(name)
+    const smallest = new Map<string, number>()
+    for (const map of files.map(mapOf)) if (map) smallest.set(map[1], Math.min(smallest.get(map[1]) ?? Infinity, Number(map[2])))
+    const isLarge = (name: string) => {
+      // Few people fly up close to all spacecraft.
+      if (name.startsWith('assets/craft-')) return true
+      const map = mapOf(name)
+      return map !== null && Number(map[2]) > smallest.get(map[1])!
+    }
+    for (const file of Object.values(bundle)) if (file.type === 'chunk' && /data:(application|image\/webp)/.test(file.code)) throw new Error(`The site's own security policy refuses to load what is packed into ${file.fileName}.`)
+    const worker = bundle['sw.js']
+    if (worker?.type !== 'chunk') throw new Error('The service worker is missing.')
+    worker.code = worker.code
+      .replace(/\bNEEDED\b/, () => JSON.stringify(files.filter((name) => !isLarge(name))))
+      .replace(/\bLARGE\b/, () => JSON.stringify(files.filter(isLarge)))
+  },
+}
+
+export default defineConfig({
+  // Works at any address, also in a folder.
+  base: './',
+  plugins: [spaceAtlasApi, pages, docs, offline],
+  build: {
+    // Small files would be packed into the code. The security policy in public/.htaccess does not let them be fetched from there.
+    assetsInlineLimit: (file) => (/\.(bin|webp)$/.test(file) ? false : undefined),
+    // The licenses of three.js and others ask that their text comes along with every copy.
+    license: { fileName: 'licenses.txt' },
+    rolldownOptions: {
+      input: { index: 'index.html', objects: 'objects/index.html', imprint: 'imprint/index.html', privacy: 'privacy/index.html', missing: '404.html', sw: 'src/service-worker.ts' },
+      // A service worker needs an address that never changes, above everything it looks after.
+      output: { entryFileNames: ({ name }) => (name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js') },
+    },
+  },
+})
