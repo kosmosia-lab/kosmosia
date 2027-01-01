@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <!-- The address changes with what is shown. All files stay where they are. -->
+    <base href="./" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080a0f" />
+    <!-- These words, the data and the article below come from scripts/pages.ts, for each object its own. -->
+    <meta name="description" content="" />
+    <title>Kosmosia — Portal Edukasi Tata Surya &amp; Antariksa</title>
+    <script>
+      // Bahasa dipilih di menu Opsi, default Bahasa Indonesia sebelum apa pun digambar.
+      try { var picked = JSON.parse(localStorage.getItem('settings')) } catch (e) {}
+      picked = picked || {}
+      var lang = String(picked.language || 'id').slice(0, 2)
+      document.documentElement.lang = lang === 'en' ? 'en-US' : lang === 'vi' ? 'vi' : 'id'
+      if (picked.units === 'us') document.documentElement.dataset.units = 'us'
+    </script>
+    <link rel="canonical" href="" />
+    <!-- data -->
+    <!-- For previews of links. They need whole addresses. Both pictures come from scripts/build-preview.ts. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="" />
+    <meta property="og:title" content="" />
+    <meta property="og:description" content="" />
+    <meta property="og:site_name" content="Kosmosia" />
+    <meta property="og:image" content="preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Saturn with its rings and the orbits of some of its moons, at true scale" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="%BASE_URL%icon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href="%BASE_URL%icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icon.png" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <!-- From the home screen of an iPhone, the picture goes all the way up behind the clock. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>
+      // What the app cannot report itself: that its script never arrived, or that this browser cannot read it.
+      addEventListener('error', function () {
+        var loading = document.getElementById('loading')
+        if (!loading) return
+        loading.querySelectorAll('svg, [aria-hidden]').forEach(function (el) { el.remove() })
+        loading.querySelector('[role=status]').textContent = document.documentElement.lang === 'vi'
+          ? 'Trang này không khởi động được. Hãy tải lại, hoặc thử một trình duyệt mới hơn.'
+          : document.documentElement.lang === 'id'
+            ? 'Halaman ini tidak dapat dimulai. Silakan muat ulang, atau gunakan browser terbaru.'
+            : 'The page could not start. Please reload it, or try a current browser.'
+      }, true)
+    </script>
+    <style>
+      /* Here and not in the stylesheet, because it has to work before anything else has arrived. */
+      #loading { position: fixed; inset: 0; padding: 0 24px; z-index: 9; display: grid; place-content: center; justify-items: center; background: #080a0f; color: rgb(203 213 225 / 0.68); font: 400 15px/1.4 Oxanium, system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center; transition: opacity 0.6s; }
+      :lang(vi) #loading { font-family: Saira, system-ui, sans-serif; }
+      #loading.done { opacity: 0; pointer-events: none; }
+      /* On a fast connection it never shows. */
+      #loading > * { animation: loading 0.4s 0.25s backwards; }
+      #loading b { display: block; color: #fff; font-size: 44px; font-weight: 200; line-height: 1.2; }
+      /* From the middle of Earth to the middle of the Moon it is 384,400 km. At that scale, 300 px long, they are 10 and 2.7 px wide. */
+      #loading svg { width: 320px; height: 24px; margin: 26px 0 10px; fill: #fff; }
+      #loading rect { fill: #7ec8e3; animation: light 1.2822s linear infinite; }
+      @keyframes loading { from { opacity: 0; } }
+      @keyframes light { from { transform: translateX(0); } to { transform: translateX(300px); } }
+      @media (prefers-reduced-motion: reduce) { #loading rect { animation: none; transform: translateX(150px); } }
+    </style>
+  </head>
+  <body>
+    <div id="loading">
+      <p role="status" data-en="Loading the solar system" data-vi="Đang tải Hệ Mặt Trời">Memuat Tata Surya</p>
+      <p aria-hidden="true"><span data-en="Light has already traveled" data-vi="Ánh sáng đã đi được">Cahaya telah menempuh</span> <b id="traveled"></b></p>
+      <svg viewBox="0 0 320 24" aria-hidden="true">
+        <circle cx="10" cy="12" r="4.98" />
+        <circle cx="310" cy="12" r="1.36" />
+        <rect x="8" y="10" width="4" height="4" />
+      </svg>
+      <p aria-hidden="true" data-en="Earth, the Moon, and light on its way between them, at true scale" data-vi="Trái Đất, Mặt Trăng và ánh sáng đang đi giữa hai nơi, ở tỷ lệ thật">Bumi, Bulan, dan cahaya yang melintas di antaranya, dalam skala nyata</p>
+    </div>
+    <script>
+      var dl = document.documentElement.lang
+      if (dl === 'vi') document.querySelectorAll('[data-vi]').forEach(function (el) { el.textContent = el.dataset.vi })
+      else if (dl !== 'id') document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = el.dataset.en })
+      // True to the kilometer as far as the browser's clock goes: it starts when the page is opened.
+      ;(function count() {
+        const el = document.getElementById('traveled')
+        if (!el) return
+        const { lang, dataset } = document.documentElement
+        const us = dataset.units === 'us'
+        el.textContent = Math.round(performance.now() * (us ? 186.282397 : 299.792458)).toLocaleString(lang) + (us ? (lang === 'vi' ? ' dặm' : lang === 'id' ? ' mil' : ' miles') : ' km')
+        requestAnimationFrame(count)
+      })()
+    </script>
+    <noscript><style>#loading, #bar { display: none !important; }</style></noscript>
+
+    <!-- Before the controls, so that Skip is the first one. -->
+    <div id="tour" hidden>
+      <p id="tour-line" aria-live="polite"></p>
+      <p id="tour-more"></p>
+      <button id="skip">Lewati</button>
+    </div>
+
+    <!-- Unified top navigation bar across Solar System + Space Atlas -->
+    <header id="app-nav" role="banner">
+      <div class="nav-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9" opacity="0.45"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-30 12 12)"/><path d="M12 5.5 L13.4 10.6 L18.5 12 L13.4 13.4 L12 18.5 L10.6 13.4 L5.5 12 L10.6 10.6 Z" fill="currentColor" stroke="none"/></svg>
+        <span>KOSMOSIA</span>
+      </div>
+      <nav id="app-tabs" aria-label="Materi belajar">
+        <button class="nav-tab active" data-tab="solar" aria-current="page"><span>Tata Surya</span></button>
+        <button class="nav-tab" data-tab="blackhole"><span>Lubang Hitam</span></button>
+        <button class="nav-tab" data-tab="nasa"><span>NASA Live</span></button>
+      </nav>
+    </header>
+
+    <!-- Each has a short word below its icon. The whole name and the key show on hover and on keyboard focus. -->
+    <div id="bar">
+      <div id="views" role="group" aria-label="View">
+        <button id="menu-button" data-icon="menu" aria-label="Menu" data-key="Esc"><small>Menu</small></button>
+        <button id="find-button" data-icon="find" aria-label="Find an object" data-key="/"><small>Cari</small></button>
+        <!-- On a phone, it opens the ways to look at space as a list. On a wide screen they stand beside each other. -->
+        <button id="view-button" data-icon="top" aria-label="View" popovertarget="modes"><small>Mode</small></button>
+        <div id="modes" popover>
+          <button data-icon="top" data-mode="top" aria-describedby="about-top" aria-label="Top view" data-key="1"><small>Atas</small><span id="about-top">From above, like a map</span></button>
+          <button data-icon="iso" data-mode="iso" aria-describedby="about-iso" aria-label="Tilted view" data-key="2"><small>Miring</small><span id="about-iso">At an angle, like a model</span></button>
+          <button data-icon="free" data-mode="free" aria-describedby="about-free" aria-label="Free view" data-key="3"><small>Bebas</small><span id="about-free">Turn it, and fly through it</span></button>
+          <button id="row-button" data-icon="row" data-mode="row" aria-describedby="about-row" aria-label="Sizes side by side" data-key="4"><small>Ukuran</small><span id="about-row">The planets, without the distances</span></button>
+          <button id="turn" data-icon="turn" aria-label="Turn by 90°" data-key="E"><small>Putar</small><span>By 90°</span></button>
+          <button id="hide" data-icon="hide" aria-describedby="about-hide" aria-label="Nothing but space" data-key="U"><small>Bersih</small><span id="about-hide">No names, no words, no controls</span></button>
+        </div>
+      </div>
+      <div class="end">
+        <div id="links" role="group" aria-label="Music, light, and sharing">
+          <button id="light" data-icon="light" aria-label="Ride the light" data-key="L"><small>Cahaya</small></button>
+          <button id="music" data-icon="music" aria-label="Music" aria-pressed="true" data-key="M"><small>Musik</small></button>
+          <button id="playing" hidden></button>
+          <button id="share" data-icon="share" aria-label="Share this view" data-key="C"><small>Bagikan</small></button>
+        </div>
+        <div id="time" role="group" aria-label="Time">
+          <p id="clock"><time></time><span></span></p>
+          <div class="time-presets">
+            <button type="button" class="tp on" data-gear="1" title="Waktu nyata (1×)">1×</button>
+            <button type="button" class="tp" data-gear="5" title="1 hari per detik">1 hr/d</button>
+            <button type="button" class="tp" data-gear="7" title="30 hari per detik">1 bln/d</button>
+            <button type="button" class="tp" data-gear="8" title="1 tahun per detik">1 thn/d</button>
+          </div>
+          <button data-icon="now" id="now" aria-label="Back to now" data-key="N"><small>Kini</small></button>
+          <button data-icon="slower" id="slower" aria-label="Slower, then backward" data-key=","><small>Lambat</small></button>
+          <button data-icon="pause" id="play" aria-label="Pause" data-key="Space"><small>Jeda</small></button>
+          <button data-icon="faster" id="faster" aria-label="Faster, or forward again" data-key="."><small>Cepat</small></button>
+        </div>
+      </div>
+    </div>
+    <main>
+      <!-- Shown until the app has started, and wherever it cannot. After that it is hidden, but stays for search engines. -->
+      <article id="text" class="page" lang="en-US">
+        <!-- article -->
+        <footer><a href="objects/">Semua objek</a></footer>
+      </article>
+      <canvas id="view" aria-label="Solar system at true scale"></canvas>
+      <!-- What nothing covers for long: which object this is, and how much space the screen shows. Before all the names, so that the keyboard gets to its buttons first. -->
+      <section id="title" tabindex="-1" aria-describedby="words"></section>
+      <div id="labels"></div>
+      <div id="pivot"></div>
+      <div id="craft"></div>
+      <div id="panel" hidden></div>
+      <div id="scale"></div>
+      <button id="center" data-icon="center" aria-label="Center the view" data-key="R" hidden><small>Pusat</small></button>
+    </main>
+    <div id="messages">
+      <p id="status" role="status" aria-live="polite"></p>
+      <p id="hint"></p>
+    </div>
+
+    <div id="search" role="search" hidden></div>
+    <p id="sideways">Turn your phone upright.</p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
